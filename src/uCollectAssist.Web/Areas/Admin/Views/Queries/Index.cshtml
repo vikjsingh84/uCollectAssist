@@ -1,0 +1,62 @@
+@model QueriesViewModel
+@{
+    ViewData["Title"] = "Question log";
+    string PageUrl(int p) => $"/admin/queries?filter={Model.Filter}&q={Uri.EscapeDataString(Model.Search ?? "")}&page={p}";
+    var filters = new[] { ("all", "All"), ("unanswered", "Not answered"), ("negative", "Not helpful"), ("positive", "Helpful"), ("errors", "Errors") };
+}
+@section Actions {
+    <form method="post" asp-antiforgery="true" action="/admin/queries/clear" class="inline" data-confirm="Delete the whole question log?">
+        <button type="submit" class="button button--danger">Clear log</button>
+    </form>
+}
+
+<form method="get" action="/admin/queries" class="filters">
+    <div class="tabs">
+        @foreach (var (key, label) in filters)
+        {
+            <a class="@(Model.Filter == key ? "is-active" : "")" href="/admin/queries?filter=@key&q=@Uri.EscapeDataString(Model.Search ?? "")">@label</a>
+        }
+    </div>
+    <input type="hidden" name="filter" value="@Model.Filter" />
+    <input type="search" name="q" value="@Model.Search" placeholder="Search questions" />
+    <button type="submit" class="button">Search</button>
+</form>
+
+@if (Model.Queries.Items.Count == 0)
+{
+    <section class="panel"><p class="empty">No questions found.</p></section>
+}
+@foreach (var e in Model.Queries.Items)
+{
+    <details class="panel query">
+        <summary>
+            <span class="query__q">@e.Question</span>
+            <span class="query__meta">
+                @if (!string.IsNullOrEmpty(e.Error)) { <span class="badge badge--error">Error</span> }
+                else if (!e.Answered) { <span class="badge badge--warn">Not answered</span> }
+                @if (e.Feedback > 0) { <span class="badge badge--ok">&#128077; Helpful</span> }
+                else if (e.Feedback < 0) { <span class="badge badge--error">&#128078; Not helpful</span> }
+                <span class="small muted">score @e.TopScore.ToString("0.00") · @(e.DurationMs) ms ·
+                    <span data-utc="@e.CreatedAt.ToString("o")">@e.CreatedAt.ToString("u")</span></span>
+            </span>
+        </summary>
+        <div class="query__body">
+            @if (!string.IsNullOrEmpty(e.Error))
+            {
+                <p class="bad small">@e.Error</p>
+            }
+            <pre class="chunk__text">@e.Answer</pre>
+            @if (!string.IsNullOrEmpty(e.SourceUrls))
+            {
+                <ul class="small">
+                    @foreach (var url in e.SourceUrls.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        <li><a href="@url" target="_blank" rel="noopener">@url</a></li>
+                    }
+                </ul>
+            }
+        </div>
+    </details>
+}
+
+<partial name="_Pager" model="(Model.Queries.Page, Model.Queries.Pages, Model.Queries.Total, (Func<int, string>)PageUrl)" />

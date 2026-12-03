@@ -1,0 +1,83 @@
+@model SourceFormModel
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Add URL source" : $"Edit source: {Model.Name}";
+}
+
+<form method="post" asp-antiforgery="true" action="/admin/sources/save" class="panel form">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="form-error"></div>
+
+    <div class="form__row">
+        <label class="field">
+            <span>Name</span>
+            <input asp-for="Name" placeholder="uCollect Knowledge Base" />
+            <span asp-validation-for="Name" class="field__error"></span>
+        </label>
+        <label class="field">
+            <span>URL</span>
+            <input asp-for="Url" placeholder="https://ucollect.helpscoutdocs.com/" />
+            <span asp-validation-for="Url" class="field__error"></span>
+        </label>
+    </div>
+
+    <fieldset class="field">
+        <legend>How to find pages</legend>
+        <div class="choices">
+            <label class="choice">
+                <input type="radio" asp-for="Mode" value="Sitemap" />
+                <span><strong>Sitemap</strong><small>Read sitemap.xml on the site (or the URL itself if it is an .xml sitemap). Best for documentation sites.</small></span>
+            </label>
+            <label class="choice">
+                <input type="radio" asp-for="Mode" value="Crawl" />
+                <span><strong>Crawl links</strong><small>Start at the URL and follow links under the include prefix, up to the max depth.</small></span>
+            </label>
+            <label class="choice">
+                <input type="radio" asp-for="Mode" value="SinglePage" />
+                <span><strong>Single page</strong><small>Index only this URL.</small></span>
+            </label>
+        </div>
+    </fieldset>
+
+    <div class="form__row">
+        <label class="field">
+            <span>Include prefix <small>(optional)</small></span>
+            <input asp-for="IncludePrefix" placeholder="https://ucollect.helpscoutdocs.com/article/" />
+            <small class="hint">Only pages whose URL starts with this are indexed. Empty = the whole site of the URL.</small>
+            <span asp-validation-for="IncludePrefix" class="field__error"></span>
+        </label>
+        <label class="field">
+            <span>Content selector <small>(optional)</small></span>
+            <input asp-for="ContentSelector" placeholder="#fullArticle" />
+            <small class="hint">CSS selector of the main content. Empty = automatic (article, main, …).</small>
+        </label>
+    </div>
+
+    <label class="field">
+        <span>Exclude patterns <small>(optional)</small></span>
+        <textarea asp-for="ExcludePatterns" rows="3" placeholder="/category/&#10;/search"></textarea>
+        <small class="hint">One per line (or comma separated). Pages whose URL contains any of these are skipped.</small>
+    </label>
+
+    <div class="form__row form__row--3">
+        <label class="field">
+            <span>Max pages</span>
+            <input asp-for="MaxPages" type="number" min="1" max="10000" />
+            <span asp-validation-for="MaxPages" class="field__error"></span>
+        </label>
+        <label class="field">
+            <span>Max depth <small>(crawl mode)</small></span>
+            <input asp-for="MaxDepth" type="number" min="0" max="10" />
+            <span asp-validation-for="MaxDepth" class="field__error"></span>
+        </label>
+        <div class="field field--checks">
+            <label class="check"><input asp-for="Enabled" /> Enabled (searchable)</label>
+            <label class="check"><input asp-for="IndexNow" /> Index after saving</label>
+        </div>
+    </div>
+
+    <div class="form__actions">
+        <button type="submit" class="button button--primary">@(isNew ? "Add source" : "Save changes")</button>
+        <a class="button" href="/admin/sources">Cancel</a>
+    </div>
+</form>

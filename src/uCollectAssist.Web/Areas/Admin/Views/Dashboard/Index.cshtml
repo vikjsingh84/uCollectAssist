@@ -1,0 +1,58 @@
+@model DashboardViewModel
+@using uCollectAssist.Core.Llama
+@{
+    ViewData["Title"] = "Dashboard";
+    var llamaOk = Model.LlamaState is LlamaState.Ready or LlamaState.External;
+}
+
+<div class="cards">
+    <a class="card" href="/admin/sources"><span class="card__value">@Model.Sources</span><span class="card__label">Sources</span></a>
+    <a class="card" href="/admin/documents"><span class="card__value">@Model.Documents</span><span class="card__label">Indexed pages</span></a>
+    <div class="card"><span class="card__value">@Model.Chunks</span><span class="card__label">Chunks</span></div>
+    <a class="card" href="/admin/queries"><span class="card__value">@Model.Queries7d</span><span class="card__label">Questions (7 days)</span></a>
+    <a class="card" href="/admin/queries?filter=unanswered"><span class="card__value">@Model.Unanswered7d</span><span class="card__label">Not answered (7 days)</span></a>
+    <a class="card" href="/admin/queries?filter=negative"><span class="card__value"><span class="good">@Model.Positive7d</span> / <span class="bad">@Model.Negative7d</span></span><span class="card__label">Helpful / not helpful</span></a>
+</div>
+
+<div class="grid-2">
+    <section class="panel">
+        <div class="panel__head"><h2>Services</h2></div>
+        <table class="kv">
+            <tr>
+                <th>Embedding server</th>
+                <td>
+                    <span class="badge @(llamaOk ? "badge--ok" : Model.LlamaState == LlamaState.Failed ? "badge--error" : "badge--warn")" data-llama-state>@Model.LlamaState</span>
+                    @if (Model.LlamaError is not null)
+                    {
+                        <div class="small bad" data-llama-error>@Model.LlamaError</div>
+                    }
+                </td>
+            </tr>
+            <tr><th>llama-server</th><td class="mono small">@Model.LlamaExecutable</td></tr>
+            <tr><th>Model</th><td class="mono small">@Model.LlamaModel</td></tr>
+            <tr>
+                <th>z.ai (@Model.ZaiModel)</th>
+                <td>
+                    @if (Model.ZaiConfigured)
+                    {
+                        <span class="badge badge--ok">API key set</span>
+                        <button type="button" class="button button--small" data-test-zai>Test connection</button>
+                        <div class="small" data-test-zai-result></div>
+                    }
+                    else
+                    {
+                        <span class="badge badge--error">API key missing</span>
+                        <div class="small muted">Add it to <code>Zai:ApiKey</code> in appsettings.json next to the exe. No restart needed.</div>
+                    }
+                </td>
+            </tr>
+            <tr><th>Database</th><td class="mono small">@Model.DatabasePath</td></tr>
+        </table>
+        <details class="details">
+            <summary>llama-server output</summary>
+            <pre class="console" data-llama-log>Loading…</pre>
+        </details>
+    </section>
+
+    <partial name="_IngestionPanel" />
+</div>

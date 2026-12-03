@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/uCollectAssist.Core/uCollectAssist.Core.csproj" />
+    <Project Path="src/uCollectAssist.Web/uCollectAssist.Web.csproj" />
+  </Folder>
+</Solution>

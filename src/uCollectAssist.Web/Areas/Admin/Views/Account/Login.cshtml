@@ -1,0 +1,24 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Sign in";
+}
+<div class="auth">
+    <form class="auth__card" method="post" asp-antiforgery="true" action="/admin/login">
+        <img class="auth__logo" src="~/img/logo.jpeg" alt="uCollect" width="189" height="75" />
+        <h1>Assist admin</h1>
+        <div asp-validation-summary="ModelOnly" class="form-error"></div>
+        <input type="hidden" asp-for="ReturnUrl" />
+
+        <label class="field">
+            <span>Username</span>
+            <input asp-for="Username" autocomplete="username" autofocus />
+            <span asp-validation-for="Username" class="field__error"></span>
+        </label>
+        <label class="field">
+            <span>Password</span>
+            <input asp-for="Password" autocomplete="current-password" />
+            <span asp-validation-for="Password" class="field__error"></span>
+        </label>
+        <button type="submit" class="button button--primary button--block">Sign in</button>
+    </form>
+</div>

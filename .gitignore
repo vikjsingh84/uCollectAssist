@@ -1,0 +1,11 @@
+bin/
+obj/
+publish/
+.vs/
+*.user
+
+# Runtime data (SQLite database, data-protection keys)
+data/
+
+# llama.cpp binaries and models (large, installed separately)
+llama/

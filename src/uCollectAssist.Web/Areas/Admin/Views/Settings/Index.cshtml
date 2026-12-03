@@ -1,0 +1,95 @@
+@model SettingsViewModel
+@{
+    ViewData["Title"] = "RAG settings";
+}
+
+<form method="post" asp-antiforgery="true" action="/admin/settings" class="form">
+    <div asp-validation-summary="All" class="form-error"></div>
+
+    <section class="panel">
+        <div class="panel__head"><h2>Retrieval</h2></div>
+        <div class="form__row form__row--3">
+            <label class="field">
+                <span>Top K <small>(excerpts sent to the model)</small></span>
+                <input asp-for="Rag.TopK" type="number" min="1" max="30" />
+            </label>
+            <label class="field">
+                <span>Minimum score <small>(0 – 1)</small></span>
+                <input asp-for="Rag.MinScore" type="number" min="0" max="1" step="0.01" />
+                <small class="hint">Excerpts below this similarity are ignored. If nothing passes, the not-found message is shown.</small>
+            </label>
+            <label class="field">
+                <span>History turns</span>
+                <input asp-for="Rag.HistoryTurns" type="number" min="0" max="10" />
+                <small class="hint">Previous question/answer pairs sent with a follow-up.</small>
+            </label>
+        </div>
+        <div class="form__row form__row--3">
+            <label class="field">
+                <span>Chunk size <small>(tokens)</small></span>
+                <input asp-for="Rag.ChunkSize" type="number" min="100" max="1500" />
+            </label>
+            <label class="field">
+                <span>Chunk overlap <small>(tokens)</small></span>
+                <input asp-for="Rag.ChunkOverlap" type="number" min="0" max="700" />
+                <small class="hint">Changing chunk settings needs re-indexing.</small>
+            </label>
+            <div></div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel__head"><h2>Generation</h2></div>
+        <div class="form__row form__row--3">
+            <label class="field">
+                <span>Temperature</span>
+                <input asp-for="Rag.Temperature" type="number" min="0" max="1.5" step="0.05" />
+            </label>
+            <label class="field">
+                <span>Max answer tokens</span>
+                <input asp-for="Rag.MaxTokens" type="number" min="64" max="8192" />
+            </label>
+            <div></div>
+        </div>
+        <label class="field">
+            <span>System prompt</span>
+            <textarea asp-for="Rag.SystemPrompt" rows="12" class="mono"></textarea>
+        </label>
+        <label class="field">
+            <span>Not-found message</span>
+            <textarea asp-for="Rag.NotFoundMessage" rows="2"></textarea>
+            <small class="hint">Shown without calling the model when no excerpt passes the minimum score.</small>
+        </label>
+    </section>
+
+    <section class="panel">
+        <div class="panel__head"><h2>Front-end</h2></div>
+        <label class="field">
+            <span>Welcome title</span>
+            <input asp-for="Rag.WelcomeTitle" />
+        </label>
+        <label class="field">
+            <span>Welcome subtitle</span>
+            <input asp-for="Rag.WelcomeSubtitle" />
+        </label>
+        <label class="field">
+            <span>Suggested questions <small>(one per line, up to 8)</small></span>
+            <textarea asp-for="Rag.SuggestedQuestions" rows="5"></textarea>
+        </label>
+    </section>
+
+    <div class="form__actions">
+        <button type="submit" class="button button--primary">Save settings</button>
+        <button type="submit" class="button" formaction="/admin/settings/resetprompt" data-confirm="Reset the system prompt and not-found message to the defaults? Other unsaved changes on this page are lost.">Reset prompt to default</button>
+    </div>
+</form>
+
+<section class="panel">
+    <div class="panel__head"><h2>Models <small class="muted">(from appsettings.json)</small></h2></div>
+    <table class="kv">
+        <tr><th>Chat model</th><td>@Model.ZaiModel <span class="badge @(Model.ZaiConfigured ? "badge--ok" : "badge--error")">@(Model.ZaiConfigured ? "API key set" : "API key missing")</span></td></tr>
+        <tr><th>Chat endpoint</th><td class="mono small">@Model.ZaiBaseUrl</td></tr>
+        <tr><th>Embedding server</th><td class="mono small">@Model.LlamaUrl</td></tr>
+        <tr><th>Embedding model</th><td class="mono small">@Model.LlamaModel</td></tr>
+    </table>
+</section>

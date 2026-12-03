@@ -1,0 +1,58 @@
+@model DocumentsViewModel
+@{
+    ViewData["Title"] = "Documents";
+    string PageUrl(int p) => $"/admin/documents?sourceId={Model.SourceId}&q={Uri.EscapeDataString(Model.Search ?? "")}&page={p}";
+}
+
+<form method="get" action="/admin/documents" class="filters">
+    <select name="sourceId" onchange="this.form.submit()">
+        <option value="">All sources</option>
+        @foreach (var s in Model.Sources)
+        {
+            <option value="@s.Id" selected="@(Model.SourceId == s.Id)">@s.Name</option>
+        }
+    </select>
+    <input type="search" name="q" value="@Model.Search" placeholder="Search title or URL" />
+    <button type="submit" class="button">Search</button>
+</form>
+
+<section class="panel panel--flush">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Source</th>
+                <th class="num">Chunks</th>
+                <th class="num">Characters</th>
+                <th>Fetched</th>
+                <th class="actions"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Documents.Items.Count == 0)
+            {
+                <tr><td colspan="6" class="empty">No indexed pages. Run indexing from the Sources page.</td></tr>
+            }
+            @foreach (var d in Model.Documents.Items)
+            {
+                <tr>
+                    <td>
+                        <a href="/admin/documents/details/@d.Id"><strong>@d.Title</strong></a>
+                        <div class="small"><a href="@d.Url" target="_blank" rel="noopener" class="muted">@d.Url</a></div>
+                    </td>
+                    <td class="small">@d.SourceName</td>
+                    <td class="num">@d.ChunkCount</td>
+                    <td class="num">@d.CharCount.ToString("N0")</td>
+                    <td><span class="small" data-utc="@d.FetchedAt.ToString("o")">@d.FetchedAt.ToString("u")</span></td>
+                    <td class="actions">
+                        <form method="post" asp-antiforgery="true" action="/admin/documents/delete/@d.Id" class="inline" data-confirm="Remove this page from the index?">
+                            <button type="submit" class="button button--small">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>
+
+<partial name="_Pager" model="(Model.Documents.Page, Model.Documents.Pages, Model.Documents.Total, (Func<int, string>)PageUrl)" />

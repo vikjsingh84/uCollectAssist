@@ -1,0 +1,67 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "is-active" : "";
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var flash = TempData["Flash"] as string;
+    var flashError = TempData["FlashError"] is true;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
+    <title>@ViewData["Title"] - uCollect Assist Admin</title>
+    <link rel="icon" href="~/favicon.ico" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body class="@(signedIn ? "admin" : "admin admin--auth")">
+    @if (signedIn)
+    {
+        <aside class="sidebar" id="sidebar">
+            <a class="sidebar__brand" href="/admin">
+                <img src="~/img/logo.jpeg" alt="uCollect" width="150" height="60" />
+                <span>Assist Admin</span>
+            </a>
+            <nav class="sidebar__nav" aria-label="Admin">
+                <a class="@Active("Dashboard")" href="/admin">Dashboard</a>
+                <a class="@Active("Sources")" href="/admin/sources">Sources</a>
+                <a class="@Active("Documents")" href="/admin/documents">Documents</a>
+                <a class="@Active("Playground")" href="/admin/playground">Playground</a>
+                <a class="@Active("Queries")" href="/admin/queries">Question log</a>
+                <a class="@Active("Settings")" href="/admin/settings">RAG settings</a>
+                <a class="@Active("Users")" href="/admin/users">Admin users</a>
+            </nav>
+            <div class="sidebar__foot">
+                <a href="/" target="_blank" rel="noopener">Open front-end &#8599;</a>
+                <form method="post" asp-antiforgery="true" action="/admin/logout">
+                    <span class="sidebar__user">@User.Identity!.Name</span>
+                    <button type="submit" class="link">Sign out</button>
+                </form>
+            </div>
+        </aside>
+        <div class="main">
+            <header class="topbar">
+                <button type="button" class="topbar__menu" data-sidebar-toggle aria-label="Menu">&#9776;</button>
+                <h1 class="topbar__title">@ViewData["Title"]</h1>
+                <div class="topbar__actions">@await RenderSectionAsync("Actions", required: false)</div>
+            </header>
+            <div class="content">
+                @if (!string.IsNullOrEmpty(flash))
+                {
+                    <div class="alert @(flashError ? "alert--error" : "alert--ok")" role="status">@flash</div>
+                }
+                @RenderBody()
+            </div>
+        </div>
+    }
+    else
+    {
+        @RenderBody()
+    }
+
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

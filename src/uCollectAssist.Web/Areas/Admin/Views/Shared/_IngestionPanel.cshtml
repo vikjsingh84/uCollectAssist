@@ -1,0 +1,21 @@
+@* Live indexing progress, updated by admin.js from /admin/dashboard/status *@
+<section class="panel" data-ingestion>
+    <div class="panel__head">
+        <h2>Indexing</h2>
+        <span class="badge" data-ing-state>Idle</span>
+        <form method="post" asp-antiforgery="true" action="/admin/sources/cancel" class="panel__head-action" data-ing-cancel hidden>
+            <button type="submit" class="button button--small button--danger">Cancel</button>
+        </form>
+    </div>
+    <div class="progress" aria-hidden="true"><div class="progress__bar" data-ing-bar></div></div>
+    <dl class="stats stats--inline">
+        <div><dt>Processed</dt><dd data-ing="processed">0</dd></div>
+        <div><dt>Added</dt><dd data-ing="added">0</dd></div>
+        <div><dt>Updated</dt><dd data-ing="updated">0</dd></div>
+        <div><dt>Unchanged</dt><dd data-ing="unchanged">0</dd></div>
+        <div><dt>Failed</dt><dd data-ing="failed">0</dd></div>
+        <div><dt>Removed</dt><dd data-ing="removed">0</dd></div>
+    </dl>
+    <p class="muted small" data-ing-current></p>
+    <ol class="log" data-ing-log></ol>
+</section>

@@ -1,0 +1,30 @@
+@model Document
+@{
+    ViewData["Title"] = Model.Title;
+    var chunks = (List<Chunk>)ViewBag.Chunks;
+}
+@section Actions {
+    <a class="button" href="/admin/documents?sourceId=@Model.SourceId">&larr; Back</a>
+}
+
+<section class="panel">
+    <table class="kv">
+        <tr><th>URL</th><td><a href="@Model.Url" target="_blank" rel="noopener">@Model.Url</a></td></tr>
+        <tr><th>Source</th><td>@Model.SourceName</td></tr>
+        <tr><th>Fetched</th><td><span data-utc="@Model.FetchedAt.ToString("o")">@Model.FetchedAt.ToString("u")</span></td></tr>
+        <tr><th>Size</th><td>@Model.CharCount.ToString("N0") characters, @chunks.Count chunks</td></tr>
+    </table>
+</section>
+
+<h2 class="section-heading">Chunks</h2>
+@foreach (var c in chunks)
+{
+    <section class="panel chunk">
+        <div class="chunk__head">
+            <span class="badge">#@(c.Ordinal + 1)</span>
+            @if (!string.IsNullOrEmpty(c.Heading)) { <strong>@c.Heading</strong> }
+            <span class="muted small">@c.Text.Length characters</span>
+        </div>
+        <pre class="chunk__text">@c.Text</pre>
+    </section>
+}

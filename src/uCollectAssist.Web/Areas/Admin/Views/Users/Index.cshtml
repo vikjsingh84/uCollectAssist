@@ -1,0 +1,57 @@
+@model UsersViewModel
+@{
+    ViewData["Title"] = "Admin users";
+}
+
+<div class="grid-2">
+    <section class="panel panel--flush">
+        <table class="table">
+            <thead>
+                <tr><th>Username</th><th>Created</th><th>Last sign-in</th><th class="actions">Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model.Users)
+                {
+                    var isMe = string.Equals(u.Username, Model.CurrentUser, StringComparison.OrdinalIgnoreCase);
+                    <tr>
+                        <td><strong>@u.Username</strong> @if (isMe) { <span class="badge">You</span> }</td>
+                        <td><span class="small" data-utc="@u.CreatedAt.ToString("o")">@u.CreatedAt.ToString("u")</span></td>
+                        <td><span class="small" data-utc="@u.LastLoginAt?.ToString("o")">@(u.LastLoginAt?.ToString("u") ?? "Never")</span></td>
+                        <td class="actions">
+                            <details class="menu">
+                                <summary class="button button--small">Change password</summary>
+                                <div class="menu__list menu__list--form">
+                                    <form method="post" asp-antiforgery="true" action="/admin/users/changepassword/@u.Id">
+                                        <input type="password" name="password" placeholder="New password" minlength="8" required autocomplete="new-password" />
+                                        <button type="submit" class="button button--small button--primary">Save</button>
+                                    </form>
+                                </div>
+                            </details>
+                            @if (!isMe)
+                            {
+                                <form method="post" asp-antiforgery="true" action="/admin/users/delete/@u.Id" class="inline" data-confirm="Delete the admin user @u.Username?">
+                                    <button type="submit" class="button button--small button--danger">Delete</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+
+    <form method="post" asp-antiforgery="true" action="/admin/users/create" class="panel form">
+        <div class="panel__head"><h2>Add admin</h2></div>
+        <label class="field">
+            <span>Username</span>
+            <input name="username" required minlength="3" maxlength="50" autocomplete="off" />
+        </label>
+        <label class="field">
+            <span>Password <small>(at least 8 characters)</small></span>
+            <input name="password" type="password" required minlength="8" autocomplete="new-password" />
+        </label>
+        <div class="form__actions">
+            <button type="submit" class="button button--primary">Add admin</button>
+        </div>
+    </form>
+</div>

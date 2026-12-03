@@ -1,0 +1,38 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] is string t ? t + " - " : "")uCollect Assist</title>
+    <link rel="icon" href="~/favicon.ico" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="container site-header__inner">
+            <a class="site-header__brand" href="https://www.ucollect.biz">
+                <img src="~/img/logo.jpeg" alt="uCollect" width="189" height="75" />
+            </a>
+            <button class="site-header__toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" data-nav-toggle>
+                <span></span><span></span><span></span>
+            </button>
+            <nav class="site-nav" aria-label="Main" data-nav>
+                <a class="site-nav__link is-active" href="/">Assist</a>
+                <a class="site-nav__link" href="https://ucollect.helpscoutdocs.com/" target="_blank" rel="noopener">Knowledge base</a>
+                <a class="site-nav__link" href="https://www.ucollect.biz" target="_blank" rel="noopener">uCollect</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; <a href="https://www.ucollect.biz">uCollect</a> @DateTime.Now.Year. Answers are generated from the uCollect knowledge base and may be incomplete; follow the linked articles for full details.</p>
+    </footer>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

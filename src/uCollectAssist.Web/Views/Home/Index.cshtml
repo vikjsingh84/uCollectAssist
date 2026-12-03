@@ -1,0 +1,83 @@
+﻿@model HomeViewModel
+@{
+    ViewData["Title"] = "Ask a question";
+}
+
+<section class="hero">
+    <div class="container">
+        <h1 class="hero__title">@Model.Title</h1>
+        <p class="hero__subtitle">@Model.Subtitle</p>
+
+        <form class="ask-bar" id="askForm" autocomplete="off">
+            <label class="sr-only" for="askInput">Your question</label>
+            <textarea id="askInput" class="ask-bar__input" rows="1" maxlength="2000"
+                      placeholder="Ask a question, e.g. How do I connect my payment gateway?"></textarea>
+            <button type="submit" class="ask-bar__button" id="askButton">Ask</button>
+        </form>
+    </div>
+</section>
+
+<section class="container chat" id="chat" aria-live="polite">
+    <div class="chat__empty" id="chatEmpty">
+        @if (Model.Suggestions.Count > 0)
+        {
+            <h2 class="section-title">Popular questions</h2>
+            <div class="suggestions">
+                @foreach (var q in Model.Suggestions)
+                {
+                    <button type="button" class="suggestion" data-question="@q">
+                        <span class="suggestion__text">@q</span>
+                        <span class="suggestion__arrow" aria-hidden="true">&rarr;</span>
+                    </button>
+                }
+            </div>
+        }
+
+        @if (Model.Sources.Count > 0)
+        {
+            <h2 class="section-title">Browse the documentation</h2>
+            <div class="source-cards">
+                @foreach (var s in Model.Sources)
+                {
+                    <a class="source-card" href="@s.Url" target="_blank" rel="noopener">
+                        <h3>@s.Name</h3>
+                        <p class="source-card__count">@s.Documents @(s.Documents == 1 ? "article" : "articles")</p>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="chat__thread" id="chatThread"></div>
+
+    <div class="chat__actions" id="chatActions" hidden>
+        <button type="button" class="link-button" id="newChat">Start a new conversation</button>
+    </div>
+</section>
+
+<template id="tplUser">
+    <div class="msg msg--user"><div class="msg__bubble"></div></div>
+</template>
+
+<template id="tplAssistant">
+    <article class="msg msg--assistant">
+        <div class="msg__body">
+            <div class="msg__content"><span class="typing" aria-label="Thinking"><i></i><i></i><i></i></span></div>
+            <div class="msg__sources" hidden>
+                <h4>Related articles</h4>
+                <ol class="sources"></ol>
+            </div>
+            <div class="msg__feedback" hidden>
+                <span>Did this answer your question?</span>
+                <button type="button" class="rate" data-value="1">Yes</button>
+                <button type="button" class="rate" data-value="-1">No</button>
+                <span class="msg__thanks" hidden>Thanks for the feedback</span>
+            </div>
+        </div>
+    </article>
+</template>
+
+@section Scripts {
+    <script src="~/js/markdown.js" asp-append-version="true"></script>
+    <script src="~/js/ask.js" asp-append-version="true"></script>
+}

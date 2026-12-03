@@ -1,0 +1,22 @@
+@{
+    ViewData["Title"] = "Playground";
+}
+
+<p class="muted intro">
+    Test retrieval without calling the chat model: see which excerpts a question finds, their similarity scores,
+    and the exact prompt that would be sent to z.ai.
+</p>
+
+<form class="panel filters" data-playground>
+    <input type="text" name="question" placeholder="Type a question, e.g. How do I connect Stripe?" required autofocus />
+    <button type="submit" class="button button--primary">Retrieve</button>
+</form>
+
+<div data-playground-result hidden>
+    <p class="small muted" data-pg-summary></p>
+    <div data-pg-hits></div>
+    <details class="details panel">
+        <summary>Prompt sent to the model</summary>
+        <div data-pg-prompt></div>
+    </details>
+</div>
